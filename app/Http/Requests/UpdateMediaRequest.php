@@ -20,10 +20,10 @@ class UpdateMediaRequest extends FormRequest
         return [
             'title' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('media', 'title')->ignore($mediaId)],
             'type' => ['sometimes', 'required', 'string', 'in:anime,drama,light_novel,manga'],
-            'genre' => ['nullable', 'string', 'max:255'],
+            'genre' => ['sometimes', 'required', 'string', 'max:255'],
             'release_year' => ['nullable', 'integer', 'min:1900', 'max:2100'],
             'total_episodes_or_chapters' => ['nullable', 'integer', 'min:0'],
-            'status' => ['nullable', 'string', 'in:ongoing,completed,hiatus'],
+            'status' => ['nullable', 'string', 'in:ongoing,completed,upcoming'],
             'rating' => ['nullable', 'numeric', 'min:0', 'max:10'],
             'synopsis' => ['nullable', 'string'],
         ];

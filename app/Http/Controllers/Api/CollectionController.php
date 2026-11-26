@@ -3,11 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreCollectionRequest;
+use App\Http\Requests\UpdateCollectionRequest;
 use App\Http\Resources\MediaResource;
 use App\Models\Media;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class CollectionController extends Controller
 {
@@ -24,14 +25,9 @@ class CollectionController extends Controller
         ]);
     }
 
-    public function store(Request $request, User $user): JsonResponse
+    public function store(StoreCollectionRequest $request, User $user): JsonResponse
     {
-        $validated = $request->validate([
-            'media_id' => ['required', 'integer', 'exists:media,id'],
-            'collection_status' => ['nullable', 'string', 'in:planned,in_progress,completed,dropped'],
-            'progress' => ['nullable', 'integer', 'min:0'],
-            'user_rating' => ['nullable', 'numeric', 'min:0', 'max:10'],
-        ]);
+        $validated = $request->validated();
 
         $mediaId = $validated['media_id'];
 
@@ -41,7 +37,7 @@ class CollectionController extends Controller
                 'errors' => [
                     'media_id' => ['Media yang sama tidak dapat ditambahkan dua kali ke koleksi yang sama.'],
                 ],
-            ], 422);
+            ], 409);
         }
 
         $user->media()->attach($mediaId, [
@@ -58,7 +54,7 @@ class CollectionController extends Controller
         ], 201);
     }
 
-    public function update(Request $request, User $user, Media $media): JsonResponse
+    public function update(UpdateCollectionRequest $request, User $user, Media $media): JsonResponse
     {
         if (! $user->media()->where('media.id', $media->id)->exists()) {
             return response()->json([
@@ -66,11 +62,7 @@ class CollectionController extends Controller
             ], 404);
         }
 
-        $validated = $request->validate([
-            'collection_status' => ['sometimes', 'string', 'in:planned,in_progress,completed,dropped'],
-            'progress' => ['sometimes', 'integer', 'min:0'],
-            'user_rating' => ['nullable', 'numeric', 'min:0', 'max:10'],
-        ]);
+        $validated = $request->validated();
 
         $user->media()->updateExistingPivot($media->id, $validated);
         $updatedMedia = $user->media()->where('media.id', $media->id)->first();
@@ -78,11 +70,6 @@ class CollectionController extends Controller
         return response()->json([
             'message' => 'Koleksi media berhasil diperbarui.',
             'data' => new MediaResource($updatedMedia),
-            'user_collection' => [
-                'collection_status' => $updatedMedia->pivot->collection_status,
-                'progress' => $updatedMedia->pivot->progress,
-                'user_rating' => $updatedMedia->pivot->user_rating,
-            ],
         ]);
     }
 

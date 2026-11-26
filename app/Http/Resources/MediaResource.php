@@ -19,6 +19,13 @@ class MediaResource extends JsonResource
             'status' => $this->status,
             'rating' => $this->rating,
             'synopsis' => $this->synopsis,
+            'user_collection' => $this->whenPivotLoaded('media_user', function () {
+                return [
+                    'collection_status' => $this->pivot->collection_status,
+                    'progress' => $this->pivot->progress,
+                    'user_rating' => $this->pivot->user_rating,
+                ];
+            }),
             'collected_by_users' => UserResource::collection($this->whenLoaded('users')),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

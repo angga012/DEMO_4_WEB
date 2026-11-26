@@ -19,7 +19,7 @@ return new class extends Migration
             $table->year('release_year')->nullable();
             $table->integer('total_episodes_or_chapters')->nullable();
             $table->enum('status', ['ongoing', 'completed', 'upcoming'])->default('ongoing');
-            $table->decimal('rating', 3, 2)->default(0.00);
+            $table->decimal('rating', 4, 2)->default(0.00);
             $table->text('synopsis')->nullable();
             $table->timestamps();
         });
